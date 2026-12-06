@@ -1,0 +1,22 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Build output and backups
+bin/
+obj/
+.vs/
+*.bak
+
+# CODESYS per-user options and compile cache
+*.opt
+*.precompilecache
+*.compileinfo
+*.bootinfo
+*.bootinfo_guids
+*.~u
+
+# Experiment logs (large CSVs; Godot ignores the folder via data/.gdignore)
+data/runs/
+
+# Local Claude Code settings
+.claude/settings.local.json

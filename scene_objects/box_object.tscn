@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://dp51s6otbc3x"]
+
+[ext_resource type="Script" path="res://Scripts/ObjectPickHandler.cs" id="1_yc4p2"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7jiw8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0vbj8"]
+
+[node name="BoxObject" type="RigidBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 2.8, 3.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+mesh = SubResource("BoxMesh_7jiw8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
+shape = SubResource("BoxShape3D_0vbj8")
+
+[node name="ObjectPickHandlerScript" type="Node3D" parent="." node_paths=PackedStringArray("rigidBody")]
+script = ExtResource("1_yc4p2")
+rigidBody = NodePath("..")
