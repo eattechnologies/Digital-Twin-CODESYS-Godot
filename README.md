@@ -29,14 +29,43 @@ Código do artigo de TCC "Arquitetura de baixo custo para Digital Twin na automa
 
 ## Reproduzir os ensaios
 
-O `ExperimentRunner` executa a matriz de ensaios (trajetórias T1 e T2, períodos de 10, 20, 50 e 100 ms, 10 execuções de 60 s) e grava um CSV por execução em `data/runs/`. Depois:
+São duas etapas: o Godot executa os ensaios e grava os CSVs (C#), e dois scripts em Python geram as tabelas e as figuras.
+
+### 1. Coleta (Godot, `Scripts/ExperimentRunner.cs`)
+
+Com o CLP rodando, inicie o Godot pela linha de comando (os argumentos vêm depois de `--`). O executor aplica sozinho a sequência de comandos (partida, injeção de falha, rearme, emergência, parada) e grava um CSV por execução (via `Scripts/ExperimentLog.cs`) em `data/runs/`, ou na pasta indicada em `--out=<caminho absoluto>`.
+
+Matriz de ensaios (trajetórias T1 e T2, períodos de 10, 20, 50 e 100 ms, 10 execuções de 60 s):
+
+```
+Godot_v4.1.2-stable_mono_win64_console.exe --path . -- --experiment=matrix --trajectories=1,2 --periods=10,20,50,100 --runs=10 --duration=60
+```
+
+Execução longa (um arquivo `LONG_T1_P20_*.csv`; `--duration` em segundos):
+
+```
+Godot_v4.1.2-stable_mono_win64_console.exe --path . -- --experiment=long --trajectory=1 --period=20 --duration=7200
+```
+
+Acrescente `--quit` para fechar o Godot ao terminar. Na operação manual (botoeira ou F1 a F5) não há gravação. O arquivo é gravado em blocos de 64 KB; não o abra no Excel durante a execução.
+
+### 2. Tabelas (`analysis/analyze_experiments.py`, só biblioteca padrão)
 
 ```
 python analysis/analyze_experiments.py data/runs data/results
-python analysis/make_figures.py
 ```
 
-Os CSVs brutos (cerca de 160 MB) não estão no repositório.
+Gera `tabela1_rtt.csv`, `tabela2_erro_angular.csv`, `tabela3_estados_falhas.csv`, `latencia_comandos.csv`, `per_run.csv` e `resumo.md`.
+
+### 3. Figuras (`analysis/make_figures.py`, requer Matplotlib)
+
+```
+python analysis/make_figures.py data/runs data/results/figuras
+```
+
+Gera `fig_rtt_periodo.png` e `fig_execucao_longa.png`.
+
+Os CSVs brutos (cerca de 160 MB) não estão no repositório; os resultados processados estão em `data/results/`.
 
 ## Licença
 
