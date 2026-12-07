@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 //   --out=<folder>       (default res://data/runs)
 //   --quit               quit Godot when done
 // Matrix runs follow the event schedule below (times scaled to --duration, 60 s = as written).
-// Keys while running Godot: F1 start, F2 stop, F3 emergency, F4 reset, F5 inject fault.
+// Operator panel buttons (top right) or keys: F1 start, F2 stop, F3 emergency, F4 reset, F5 inject fault.
 public partial class ExperimentRunner : Node
 {
 	// Same ids as GVL_DigitalTwinConstants in the experiment PLC project
@@ -37,6 +37,7 @@ public partial class ExperimentRunner : Node
 	public override void _Ready()
 	{
 		args = ParseArgs(OS.GetCmdlineUserArgs());
+		BuildControlPanel();
 		string experiment = args.TryGetValue("experiment", out var e) ? e : autoExperiment;
 		if (experiment == "matrix" || experiment == "long")
 			_ = RunExperiment(experiment);
@@ -88,6 +89,43 @@ public partial class ExperimentRunner : Node
 			GD.PrintErr("[Screenshot] aborted: " + ex.Message);
 		}
 		GetTree().Quit();
+	}
+
+	// Operator push-button panel (top right). Same commands as F1 to F5.
+	private void BuildControlPanel()
+	{
+		var layer = new CanvasLayer();
+		AddChild(layer);
+		var box = new VBoxContainer();
+		box.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+		box.OffsetLeft = -230; box.OffsetTop = 20; box.OffsetRight = -20;
+		box.AddThemeConstantOverride("separation", 8);
+		layer.AddChild(box);
+		var title = new Label { Text = "Botoeira do operador", HorizontalAlignment = HorizontalAlignment.Center };
+		box.AddChild(title);
+		(string text, byte cmd, Color color)[] buttons =
+		{
+			("Partida (F1)", CmdStart, new Color(0.18f, 0.6f, 0.25f)),
+			("Parada (F2)", CmdStop, new Color(0.35f, 0.35f, 0.35f)),
+			("EMERGÊNCIA (F3)", CmdEmergency, new Color(0.8f, 0.1f, 0.1f)),
+			("Rearme (F4)", CmdReset, new Color(0.15f, 0.4f, 0.75f)),
+			("Injetar falha (F5)", CmdInjectFault, new Color(0.85f, 0.55f, 0.1f)),
+		};
+		foreach (var (text, cmd, color) in buttons)
+		{
+			var b = new Button { Text = text, CustomMinimumSize = new Vector2(210, 44), FocusMode = Control.FocusModeEnum.None };
+			var normal = new StyleBoxFlat { BgColor = color, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 };
+			var hover = (StyleBoxFlat)normal.Duplicate(); hover.BgColor = color.Lightened(0.2f);
+			var pressed = (StyleBoxFlat)normal.Duplicate(); pressed.BgColor = color.Darkened(0.3f);
+			b.AddThemeStyleboxOverride("normal", normal);
+			b.AddThemeStyleboxOverride("hover", hover);
+			b.AddThemeStyleboxOverride("pressed", pressed);
+			b.AddThemeColorOverride("font_color", Colors.White);
+			b.AddThemeColorOverride("font_hover_color", Colors.White);
+			b.AddThemeColorOverride("font_pressed_color", Colors.White);
+			b.Pressed += () => tcp.SendCommand(cmd);
+			box.AddChild(b);
+		}
 	}
 
 	public override void _UnhandledInput(InputEvent @event)

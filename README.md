@@ -14,7 +14,7 @@ Código do artigo de TCC "Arquitetura de baixo custo para Digital Twin na automa
 
 1. Abra `codesys/v3_articulated_robot/DigitalTwin_ArticulatedRobot_Experiment.project` no CODESYS, faça login no Control Win V3 local e inicie a aplicação. O CLP abre um servidor TCP na porta 50003.
 2. Abra `project.godot` no Godot e execute a cena principal (`articulated_robot_scene.tscn`). O Godot conecta como cliente em 127.0.0.1:50003.
-3. Comande o robô pela interface (partida, parada, emergência, reset, injeção de falha) ou pelo teclado.
+3. Comande o robô pela botoeira no canto superior direito da cena (Partida, Parada, Emergência, Rearme, Injetar falha) ou pelas teclas F1 a F5.
 
 ## Estrutura
 
